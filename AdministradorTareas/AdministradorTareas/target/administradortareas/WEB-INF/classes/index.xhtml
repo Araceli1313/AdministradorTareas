@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="https://jakarta.ee/xml/ns/jakartaee"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Administrador de Tareas</title>
+    <meta charset="UTF-8"/>
+</h:head>
+
+<h:body>
+    <h:form id="form">
+        <!-- Notificaciones tipo growl -->
+        <p:growl id="msgs" showDetail="true" life="2500" />
+
+        <!-- Panel para agregar nuevas tareas -->
+        <p:panel header="Nueva tarea" style="margin-bottom:1rem">
+            <p:inputText id="desc"
+                         value="#{taskController.newDescription}"
+                         placeholder="Escribe una tarea"
+                         style="width:70%" />
+            <p:commandButton value="Agregar"
+                             icon="pi pi-plus"
+                             actionListener="#{taskController.add}"
+                             update="table msgs desc" />
+        </p:panel>
+
+        <!-- Tabla con las tareas -->
+        <p:dataTable id="table"
+                     value="#{taskController.tasks}"
+                     var="t"
+                     paginator="true"
+                     rows="10"
+                     emptyMessage="No hay tareas registradas"
+                     responsiveLayout="scroll">
+
+            <p:column headerText="Descripción">
+                <h:outputText value="#{t.description}" />
+            </p:column>
+
+            <p:column headerText="Estado">
+                <h:outputText value="#{t.completed ? 'Completada' : 'Pendiente'}" />
+            </p:column>
+
+            <p:column headerText="Acciones" style="width:220px">
+                <p:commandButton value="#{t.completed ? 'Marcar pendiente' : 'Marcar completada'}"
+                                 icon="pi pi-check"
+                                 actionListener="#{taskController.toggle(t)}"
+                                 update="table msgs" />
+
+                <p:spacer width="8"/>
+
+                <p:commandButton value="Eliminar"
+                                 icon="pi pi-trash"
+                                 styleClass="ui-button-danger"
+                                 actionListener="#{taskController.delete(t)}"
+                                 update="table msgs" />
+            </p:column>
+        </p:dataTable>
+    </h:form>
+</h:body>
+</html>
+

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="https://jakarta.ee/xml/ns/jakartaee"
+      xmlns:f="https://jakarta.ee/xml/ns/jakartaee"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>To-Do List</title>
+    <meta charset="UTF-8"/>
+</h:head>
+<h:body>
+
+    <h:form id="form" prependId="false">  <!-- prependId=false para que update="table msgs" funcione -->
+
+        <p:growl id="msgs" showDetail="true" life="2000"/>
+
+        <p:toolbar>
+            <p:toolbarGroup>
+                <h2 style="margin:0">To-Do List</h2>
+            </p:toolbarGroup>
+            <p:toolbarGroup align="right">
+                <p:commandButton value="Limpiar sesión"
+                                 icon="pi pi-refresh"
+                                 styleClass="ui-button-secondary"
+                                 actionListener="#{taskController.delete(null)}"
+                                 update="table msgs"
+                                 disabled="#{empty taskController.tasks}"/>
+            </p:toolbarGroup>
+        </p:toolbar>
+
+        <p:panel header="Nueva tarea" style="margin:1rem 0">
+            <p:inputText id="desc"
+                         value="#{taskController.newDescription}"
+                         placeholder="Descripción de la tarea"
+                         style="width:70%"/>
+            <p:commandButton value="Agregar" icon="pi pi-plus"
+                             actionListener="#{taskController.add}"
+                             update="table msgs desc"/>
+        </p:panel>
+
+        <p:dataTable id="table"
+                     value="#{taskController.tasks}"
+                     var="t"
+                     paginator="true" rows="10"
+                     emptyMessage="No hay tareas registradas"
+                     rowStyleClass="#{t.completed ? 'ui-state-disabled' : ''}">
+            <p:column headerText="Descripción">
+                <h:outputText value="#{t.description}"/>
+            </p:column>
+            <p:column headerText="Estado" style="width:140px;text-align:center">
+                <h:outputText value="#{t.completed ? 'Completada' : 'Pendiente'}"/>
+            </p:column>
+            <p:column headerText="Acciones" style="width:250px">
+                <p:commandButton value="#{t.completed ? 'Marcar pendiente' : 'Marcar completada'}"
+                                 icon="pi pi-check"
+                                 actionListener="#{taskController.toggle(t)}"
+                                 update="table msgs"/>
+                <p:spacer width="8"/>
+                <p:commandButton value="Eliminar"
+                                 icon="pi pi-trash"
+                                 styleClass="ui-button-danger"
+                                 onclick="PF('cdDelete').show(); return false;">
+                    <f:setPropertyActionListener target="#{taskController.selected}" value="#{t}"/>
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+
+        <p:confirmDialog widgetVar="cdDelete" header="Confirmar" message="¿Eliminar esta tarea?">
+            <p:commandButton value="Sí, eliminar" icon="pi pi-check" styleClass="ui-button-danger"
+                             actionListener="#{taskController.delete(taskController.selected)}"
+                             update="table msgs"
+                             oncomplete="PF('cdDelete').hide();"/>
+            <p:commandButton value="Cancelar" icon="pi pi-times" type="button"
+                             styleClass="ui-button-secondary"
+                             onclick="PF('cdDelete').hide();"/>
+        </p:confirmDialog>
+
+    </h:form>
+
+</h:body>
+</html>
+

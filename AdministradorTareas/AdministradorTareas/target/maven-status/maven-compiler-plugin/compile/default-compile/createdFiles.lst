@@ -1,0 +1,5 @@
+com\aasencio\administradortareas\repository\InMemoryTaskRepository.class
+com\aasencio\administradortareas\controllers\TaskController.class
+com\aasencio\administradortareas\repository\TaskRepository.class
+com\aasencio\administradortareas\models\Task.class
+com\aasencio\administradortareas\services\TaskService.class
